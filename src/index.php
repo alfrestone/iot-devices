@@ -1,7 +1,25 @@
 <?php
 $pageTitle = 'Équipements';
 require __DIR__ . '/includes/header.php';
-require __DIR__ . '/config/database.php'
+require __DIR__ . '/config/database.php';
+
+
+$sql_query = "SELECT devices.*, locations.name AS location_name FROM devices JOIN locations ON devices.location_id = locations.id WHERE devices.name LIKE ? AND (? = '' OR devices.status = ?)";
+
+$search = trim($_GET['search'] ?? '');
+$status = trim($_GET['status'] ?? '');
+$allowed_status = ['online','offline','maintenance'];
+
+if (!in_array($status, $allowed_status)) {
+    $status = '';
+}
+
+$search_like = '%' . $search . '%';
+$stmt = mysqli_prepare($db_connection, $sql_query);
+mysqli_stmt_bind_param($stmt,'sss', $search_like,$status,$status);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+$devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
 ?>
 
 <div class="flex justify-between items-center mb-6">
@@ -40,17 +58,23 @@ require __DIR__ . '/config/database.php'
             </tr>
         </thead>
         <tbody>
-            <!-- Example row just so you see the layout -->
-            <tr>
-                <td class="font-medium">Box Exemple</td>
-                <td>SN000</td>
-                <td><span class="badge badge-success">En ligne</span></td>
-                <td>Main Lab</td>
-                <td class="flex gap-2">
-                    <a href="#" class="btn btn-xs btn-outline">Modifier</a>
-                    <a href="#" class="btn btn-xs btn-error btn-outline">Supprimer</a>
-                </td>
-            </tr>
+            <?php if(empty($devices)) {
+                echo '<td colspan="5">Aucun appareil trouvé.</td>';
+            } else {
+                foreach($devices as $device) {
+                    echo '<tr>';
+                    echo '<td>' . htmlspecialchars($device['name']) . '</td>';
+                    echo '<td>' . htmlspecialchars($device['serial_number']) . '</td>';
+                    echo '<td><span class="badge badge-outline">' . htmlspecialchars($device['status']) . '</span></td>';
+                    echo '<td>' . htmlspecialchars($device['location_name']) . '</td>';
+                    echo '<td class="flex gap-2">';
+                    echo '<a href="#" class="btn btn-xs btn-outline">modifier</a>';
+                    echo '<a href="#" class="btn btn-xs btn-error btn-outline">Supprimer</a>';
+                    echo '</td>';
+                    echo '</tr>';
+                }
+            }
+            ?>
         </tbody>
     </table>
 </div>
