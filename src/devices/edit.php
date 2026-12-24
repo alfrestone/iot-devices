@@ -1,0 +1,247 @@
+
+<?php
+$pageTitle = 'Modifier un équipement';
+require __DIR__ . '/../includes/header.php';
+?>
+
+<main class="min-h-screen bg-base-200/40 px-4 py-8 sm:px-6 lg:px-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <!-- Page heading -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+
+            <div>
+                <div class="breadcrumbs text-sm mb-2">
+                    <ul>
+                        <li><a href="/index.php">Dashboard</a></li>
+                        <li><a href="/devices/index.php">Équipements</a></li>
+                        <li class="text-base-content font-medium">Modifier</li>
+                    </ul>
+                </div>
+
+                <h1 class="text-3xl font-bold tracking-tight">
+                    Modifier un équipement
+                </h1>
+
+                <p class="text-base-content/60 mt-2">
+                    Modifiez les informations de votre équipement IoT.
+                </p>
+            </div>
+
+            <a href="/devices/index.php" class="btn btn-outline">
+                Retour à la liste
+            </a>
+
+        </div>
+
+
+        <!-- Form Card -->
+        <div class="card bg-base-100 shadow-md border border-base-300">
+
+            <div class="card-body p-6 sm:p-8">
+
+                <!-- Card heading -->
+                <div class="flex items-center gap-3 mb-2">
+
+                    <div class="bg-primary/10 text-primary rounded-xl p-3">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            width="24" height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M12 20h9"/>
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+
+                        </svg>
+
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-semibold">
+                            Informations de l'équipement
+                        </h2>
+
+                        <p class="text-sm text-base-content/60">
+                            Modifiez les champs nécessaires.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="divider"></div>
+
+
+                <!-- Modification Form -->
+                <form method="POST" action="" class="space-y-6">
+
+                    <!-- Device name and serial number -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div class="form-control w-full">
+
+                            <label for="name" class="label">
+                                <span class="label-text font-medium">
+                                    Nom de l'équipement
+                                </span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                value="Box A"
+                                class="input input-bordered w-full"
+                                required
+                            />
+
+                        </div>
+
+
+                        <div class="form-control w-full">
+
+                            <label for="serial_number" class="label">
+                                <span class="label-text font-medium">
+                                    Numéro de série
+                                </span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="serial_number"
+                                name="serial_number"
+                                value="SN001"
+                                class="input input-bordered w-full"
+                                required
+                            />
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Status and location -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                        <div class="form-control w-full">
+
+                            <label for="status" class="label">
+                                <span class="label-text font-medium">
+                                    État de l'équipement
+                                </span>
+                            </label>
+
+                            <select
+                                id="status"
+                                name="status"
+                                class="select select-bordered w-full"
+                                required
+                            >
+                                <option value="online" selected>En ligne</option>
+                                <option value="offline">Hors ligne</option>
+                                <option value="maintenance">En maintenance</option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-control w-full">
+
+                            <label for="location_id" class="label">
+                                <span class="label-text font-medium">
+                                    Lieu d'installation
+                                </span>
+                            </label>
+
+                            <select
+                                id="location_id"
+                                name="location_id"
+                                class="select select-bordered w-full"
+                                required
+                            >
+                                <option value="1" selected>Main Lab</option>
+                                <option value="2">North Warehouse</option>
+                                <option value="3">Server Room</option>
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="divider"></div>
+
+
+                    <!-- Form actions -->
+                    <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+
+                        <a href="/devices/index.php" class="btn btn-ghost">
+                            Annuler
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                width="18" height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+
+                                <path d="M20 6 9 17l-5-5"/>
+
+                            </svg>
+
+                            Enregistrer les modifications
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+
+        <!-- Information note -->
+        <div class="alert bg-base-100 border border-base-300 mt-6">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="22" height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4"/>
+                <path d="M12 8h.01"/>
+
+            </svg>
+
+            <div>
+                <h3 class="font-semibold">À savoir</h3>
+
+                <p class="text-sm text-base-content/60">
+                    Les modifications seront appliquées à l'équipement
+                    sélectionné après confirmation.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -1,48 +1,64 @@
 USE iot_platform;
 
--- create tables ...
-
-CREATE TABLE locations(
-    id int AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL, 
-    address VARCHAR(300) NOT NULL,
-    description LONGTEXT);
-
-CREATE TABLE devices(
+CREATE TABLE locations (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL, 
-    serial_number VARCHAR(50) NOT NULL UNIQUE,
-    status ENUM('online', 'offline','maintenance') NOT NULL,
-    location_id INT NOT NULL,
-    FOREIGN KEY (location_id) REFERENCES locations(id));
-
-CREATE TABLE sensors(
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) UNIQUE NOT NULL,
-  type VARCHAR(50) NOT NULL,
-  unit VARCHAR(10) NOT NULL,
-  device_id INT NOT NULL,
-  FOREIGN KEY (device_id) REFERENCES devices(id)
+    name VARCHAR(100) NOT NULL,
+    address VARCHAR(300) NOT NULL,
+    description LONGTEXT
 );
 
-CREATE TABLE measurements(   
-    id INT AUTO_INCREMENT PRIMARY KEY,   
-    value float NOT NULL,   
-    measured_at DATETIME NOT NULL,   
-    sensor_id INT NOT NULL,   
-    FOREIGN KEY (sensor_id) REFERENCES sensors(id) );
+CREATE TABLE devices (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    serial_number VARCHAR(50) NOT NULL UNIQUE,
+    status ENUM('online', 'offline', 'maintenance') NOT NULL,
+    location_id INT NOT NULL,
+
+    FOREIGN KEY (location_id)
+        REFERENCES locations(id)
+);
+
+CREATE TABLE sensors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    unit VARCHAR(10) NOT NULL,
+    device_id INT NOT NULL,
+
+    FOREIGN KEY (device_id)
+        REFERENCES devices(id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE measurements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    value FLOAT NOT NULL,
+    measured_at DATETIME NOT NULL,
+    sensor_id INT NOT NULL,
+
+    FOREIGN KEY (sensor_id)
+        REFERENCES sensors(id)
+        ON DELETE CASCADE
+);
 
 CREATE TABLE device_groups (
-    id int AUTO_INCREMENT PRIMARY key,
+    id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL,
-    description MEDIUMTEXT);
+    description MEDIUMTEXT
+);
 
 CREATE TABLE device_group_members (
-device_id int,
-group_id int,
-PRIMARY KEY(device_id, group_id),
-FOREIGN KEY (device_id) REFERENCES devices(id),
-FOREIGN KEY (group_id) REFERENCES device_groups(id)
+    device_id INT,
+    group_id INT,
+    PRIMARY KEY (device_id, group_id),
+
+    FOREIGN KEY (device_id)
+        REFERENCES devices(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (group_id)
+        REFERENCES device_groups(id)
+        ON DELETE CASCADE
 );
 
 INSERT INTO locations (name,address,description) VALUES 
