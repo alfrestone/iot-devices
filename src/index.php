@@ -1,82 +1,169 @@
+
 <?php
-$pageTitle = 'Équipements';
+$pageTitle = 'Tableau de bord';
 require __DIR__ . '/includes/header.php';
-require __DIR__ . '/config/database.php';
-
-
-$sql_query = "SELECT devices.*, locations.name AS location_name FROM devices JOIN locations ON devices.location_id = locations.id WHERE devices.name LIKE ? AND (? = '' OR devices.status = ?)";
-
-$search = trim($_GET['search'] ?? '');
-$status = trim($_GET['status'] ?? '');
-$allowed_status = ['online','offline','maintenance'];
-
-if (!in_array($status, $allowed_status)) {
-    $status = '';
-}
-
-$search_like = '%' . $search . '%';
-$stmt = mysqli_prepare($db_connection, $sql_query);
-mysqli_stmt_bind_param($stmt,'sss', $search_like,$status,$status);
-mysqli_stmt_execute($stmt);
-$result = mysqli_stmt_get_result($stmt);
-$devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
 ?>
 
-<div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold">Liste des équipements</h1>
-    <a href="/devices/create.php" class="btn btn-primary">+ Ajouter un équipement</a>
-</div>
+<main class="min-h-screen bg-base-200/40 px-4 py-8 sm:px-6 lg:px-8">
 
-<!-- Filter & Search Bar (Visual for now) -->
-<form method="GET" class="flex flex-wrap gap-3 mb-6 bg-base-100 p-4 rounded-box shadow-sm">
-    <input
-        type="text"
-        name="search"
-        placeholder="Rechercher par nom..."
-        class="input input-bordered flex-1 min-w-[200px]"
-    />
-    <select name="status" class="select select-bordered">
-        <option value="">Tous les états</option>
-        <option value="online">En ligne</option>
-        <option value="offline">Hors ligne</option>
-        <option value="maintenance">En maintenance</option>
-    </select>
-    <button type="submit" class="btn btn-neutral">Filtrer</button>
-    <a href="/devices/index.php" class="btn btn-ghost">Réinitialiser</a>
-</form>
+    <div class="max-w-7xl mx-auto">
 
-<!-- Devices Table -->
-<div class="overflow-x-auto bg-base-100 rounded-box shadow-sm">
-    <table class="table table-zebra">
-        <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Numéro de série</th>
-                <th>État</th>
-                <th>Lieu</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php if(empty($devices)) {
-                echo '<td colspan="5">Aucun appareil trouvé.</td>';
-            } else {
-                foreach($devices as $device) {
-                    echo '<tr>';
-                    echo '<td>' . htmlspecialchars($device['name']) . '</td>';
-                    echo '<td>' . htmlspecialchars($device['serial_number']) . '</td>';
-                    echo '<td><span class="badge badge-outline">' . htmlspecialchars($device['status']) . '</span></td>';
-                    echo '<td>' . htmlspecialchars($device['location_name']) . '</td>';
-                    echo '<td class="flex gap-2">';
-                    echo '<a href="#" class="btn btn-xs btn-outline">modifier</a>';
-                    echo '<a href="#" class="btn btn-xs btn-error btn-outline">Supprimer</a>';
-                    echo '</td>';
-                    echo '</tr>';
-                }
-            }
-            ?>
-        </tbody>
-    </table>
-</div>
+        <!-- Page heading -->
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+
+            <div>
+                <h1 class="text-3xl font-bold">Tableau de bord</h1>
+                <p class="text-base-content/60 mt-2">
+                    Vue générale de votre plateforme IoT.
+                </p>
+            </div>
+
+            <a href="/devices/create.php" class="btn btn-primary">
+                + Ajouter un équipement
+            </a>
+
+        </div>
+
+
+        <!-- Statistics -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+            <!-- Total devices -->
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+                <div class="card-body">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base-content/60 font-medium">
+                            Total équipements
+                        </span>
+                        <div class="bg-primary/10 text-primary p-3 rounded-xl">
+                            <span class="text-xl">⚙</span>
+                        </div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <p class="text-xs text-base-content/50">
+                        Tous les équipements enregistrés
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- Online -->
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+                <div class="card-body">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base-content/60 font-medium">
+                            En ligne
+                        </span>
+                        <div class="bg-success/10 text-success p-3 rounded-xl">
+                            <span class="text-xl">●</span>
+                        </div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <p class="text-xs text-base-content/50">
+                        Équipements opérationnels
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- Offline -->
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+                <div class="card-body">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base-content/60 font-medium">
+                            Hors ligne
+                        </span>
+                        <div class="bg-error/10 text-error p-3 rounded-xl">
+                            <span class="text-xl">●</span>
+                        </div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <p class="text-xs text-base-content/50">
+                        Équipements déconnectés
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- Maintenance -->
+            <div class="card bg-base-100 shadow-sm border border-base-300">
+                <div class="card-body">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base-content/60 font-medium">
+                            En maintenance
+                        </span>
+                        <div class="bg-warning/10 text-warning p-3 rounded-xl">
+                            <span class="text-xl">⚠</span>
+                        </div>
+                    </div>
+
+                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <p class="text-xs text-base-content/50">
+                        Équipements en maintenance
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Quick actions -->
+        <div class="mt-8">
+
+            <h2 class="text-xl font-bold mb-5">
+                Gestion des équipements
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <div class="card bg-base-100 border border-base-300 shadow-sm">
+                    <div class="card-body">
+
+                        <h3 class="card-title">Liste des équipements</h3>
+
+                        <p class="text-base-content/60">
+                            Consultez, recherchez, filtrez et gérez
+                            les équipements IoT enregistrés.
+                        </p>
+
+                        <div class="card-actions justify-end mt-4">
+                            <a href="/devices/index.php" class="btn btn-outline btn-primary">
+                                Voir les équipements
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="card bg-base-100 border border-base-300 shadow-sm">
+                    <div class="card-body">
+
+                        <h3 class="card-title">Ajouter un équipement</h3>
+
+                        <p class="text-base-content/60">
+                            Enregistrez un nouvel équipement et
+                            associez-le à un lieu d'installation.
+                        </p>
+
+                        <div class="card-actions justify-end mt-4">
+                            <a href="/devices/create.php" class="btn btn-primary">
+                                Ajouter maintenant
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
