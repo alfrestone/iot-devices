@@ -1,7 +1,57 @@
-
 <?php
 $pageTitle = 'Modifier un équipement';
 require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/../config/database.php';
+
+$locations_query = 'SELECT locations.id, locations.name FROM locations;';
+$locations_results = mysqli_query($db_connection, $locations_query);
+$locations = mysqli_fetch_all($locations_results, MYSQLI_ASSOC);
+
+$device_id = $_GET['id'] ?? '';
+
+$device_query = 'SELECT * FROM devices WHERE id = ?';
+$device_stmt = mysqli_prepare($db_connection, $device_query);
+mysqli_stmt_bind_param($device_stmt, 'i', $device_id);
+mysqli_stmt_execute($device_stmt);
+
+$device = mysqli_fetch_assoc(mysqli_stmt_get_result($device_stmt));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = $_POST['name'];
+    $serial_number = $_POST['serial_number'];
+    $status = $_POST['status'];
+    $location_id = $_POST['location_id'];
+    $errors = [];
+
+    if (trim($name) === '') {
+        $errors[] = 'Le nom de l\'équipement est obligatoire.';
+    }
+
+    if (trim($serial_number) === '') {
+        $errors[] = 'Le numéro de série est obligatoire.';
+    }
+
+    if (!in_array($status, ['online', 'offline', 'maintenance'])) {
+        $errors[] = 'L\'état sélectionné est invalide.';
+    }
+
+    $location_check_query = 'SELECT id FROM locations WHERE id = ?';
+    $location_check_stmt = mysqli_prepare($db_connection, $location_check_query);
+    mysqli_stmt_bind_param($location_check_stmt, 'i', $location_id);
+    mysqli_stmt_execute($location_check_stmt);
+    $location_check_result = mysqli_stmt_get_result($location_check_stmt);
+
+    if (mysqli_num_rows($location_check_result) === 0) {
+        $errors[] = 'Le lieu sélectionné est invalide.';
+    }
+
+    if (empty($errors)) {
+        $update_query = 'UPDATE devices SET name = ?, serial_number = ?, status = ? , location_id = ? WHERE id = ?;';
+        $update_stmt = mysqli_prepare($db_connection, $update_query);
+        mysqli_stmt_bind_param($update_stmt,'sssii',$name,$serial_number,$status,$location_id,$device_id);
+        mysqli_stmt_execute($update_stmt);
+    }
+}
 ?>
 
 <main class="min-h-screen bg-base-200/40 px-4 py-8 sm:px-6 lg:px-8">
@@ -95,7 +145,7 @@ require __DIR__ . '/../includes/header.php';
                                 type="text"
                                 id="name"
                                 name="name"
-                                value="Box A"
+                                value= "<?php echo htmlspecialchars($device['name'])?>"
                                 class="input input-bordered w-full"
                                 required
                             />
@@ -115,7 +165,7 @@ require __DIR__ . '/../includes/header.php';
                                 type="text"
                                 id="serial_number"
                                 name="serial_number"
-                                value="SN001"
+                                value="<?php echo htmlspecialchars($device['serial_number'])?>"
                                 class="input input-bordered w-full"
                                 required
                             />
@@ -142,9 +192,9 @@ require __DIR__ . '/../includes/header.php';
                                 class="select select-bordered w-full"
                                 required
                             >
-                                <option value="online" selected>En ligne</option>
-                                <option value="offline">Hors ligne</option>
-                                <option value="maintenance">En maintenance</option>
+                                <option value="online" <?php if($device['status'] === 'online') echo 'selected' ?>>En ligne</option>
+                                <option value="offline" <?php if($device['status'] === 'offline') echo 'selected' ?>>Hors ligne</option>
+                                <option value="maintenance" <?php if($device['status'] === 'maintenance') echo 'selected' ?>>En maintenance</option>
                             </select>
 
                         </div>
@@ -164,9 +214,18 @@ require __DIR__ . '/../includes/header.php';
                                 class="select select-bordered w-full"
                                 required
                             >
-                                <option value="1" selected>Main Lab</option>
-                                <option value="2">North Warehouse</option>
-                                <option value="3">Server Room</option>
+                                <?php foreach ($locations as $location) {
+                                    if ($location['id'] == $device['location_id']) {
+                                        echo '<option value = "' . $location['id'] . '" selected>';
+                                        echo htmlspecialchars($location['name']);
+                                        echo '</option>';
+                                    }
+                                    else {
+                                        echo '<option value = "' . $location['id'] . '">';
+                                        echo htmlspecialchars($location['name']);
+                                        echo '</option>';
+                                    }
+                                } ?>
                             </select>
 
                         </div>
