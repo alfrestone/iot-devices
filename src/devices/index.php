@@ -68,7 +68,7 @@ $devices = mysqli_fetch_all($result, MYSQLI_ASSOC);
                     echo '<td><span class="badge badge-outline">' . htmlspecialchars($device['status']) . '</span></td>';
                     echo '<td>' . htmlspecialchars($device['location_name']) . '</td>';
                     echo '<td class="flex gap-2">';
-                    echo '<a href="#" class="btn btn-xs btn-outline">modifier</a>';
+                    echo '<a href="/devices/edit.php?id=' . $device['id'] .'" class="btn btn-xs btn-outline">modifier</a>';
                     echo '<a href="/devices/delete.php?id=' . $device['id'] . '" class="btn btn-xs btn-error btn-outline">Supprimer</a>';
                     echo '</td>';
                     echo '</tr>';

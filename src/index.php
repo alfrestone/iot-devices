@@ -2,8 +2,29 @@
 <?php
 $pageTitle = 'Tableau de bord';
 require __DIR__ . '/includes/header.php';
-?>
+require __DIR__ . '/config/database.php';
 
+$total_devices_query = 'SELECT COUNT(*) AS total_devices FROM devices;';
+$total_devices_result = mysqli_query($db_connection,$total_devices_query);
+$total_devices_rows = mysqli_fetch_all($total_devices_result,MYSQLI_ASSOC);
+$total_devices = $total_devices_rows[0]['total_devices'];
+
+$online_devices_query = "SELECT COUNT(*) AS online_devices FROM devices WHERE status = 'online';";
+$online_devices_result = mysqli_query($db_connection,$online_devices_query);
+$online_devices_rows = mysqli_fetch_all($online_devices_result , MYSQLI_ASSOC);
+$online_devices = $online_devices_rows[0]['online_devices'];
+
+$offline_devices_query = "SELECT COUNT(*) AS offline_devices FROM devices WHERE status = 'offline';";
+$offline_device_result = mysqli_query($db_connection, $offline_devices_query);
+$offline_device_rows = mysqli_fetch_all($offline_device_result,MYSQLI_ASSOC);
+$offline_device = $offline_device_rows[0]['offline_devices'];
+
+$maintenance_devices_query = "SELECT COUNT(*) AS maintenance_devices FROM devices WHERE status = 'maintenance';";
+$maintenance_device_result = mysqli_query($db_connection,$maintenance_devices_query);
+$maintenance_device_rows = mysqli_fetch_all($maintenance_device_result, MYSQLI_ASSOC);
+$maintenance_device = $maintenance_device_rows[0]['maintenance_devices'];
+
+?>
 <main class="min-h-screen bg-base-200/40 px-4 py-8 sm:px-6 lg:px-8">
 
     <div class="max-w-7xl mx-auto">
@@ -40,7 +61,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <h2 class="text-3xl font-bold mt-2"><?php echo htmlspecialchars($total_devices) ?></h2>
                     <p class="text-xs text-base-content/50">
                         Tous les équipements enregistrés
                     </p>
@@ -60,7 +81,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <h2 class="text-3xl font-bold mt-2"><?php echo htmlspecialchars($online_devices) ?></h2>
                     <p class="text-xs text-base-content/50">
                         Équipements opérationnels
                     </p>
@@ -80,7 +101,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <h2 class="text-3xl font-bold mt-2"><?php echo htmlspecialchars($offline_device) ?></h2>
                     <p class="text-xs text-base-content/50">
                         Équipements déconnectés
                     </p>
@@ -100,7 +121,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <h2 class="text-3xl font-bold mt-2">—</h2>
+                    <h2 class="text-3xl font-bold mt-2"><?php echo htmlspecialchars($maintenance_device) ?></h2>
                     <p class="text-xs text-base-content/50">
                         Équipements en maintenance
                     </p>
