@@ -15,13 +15,13 @@ mysqli_stmt_bind_param($device_stmt, 'i', $device_id);
 mysqli_stmt_execute($device_stmt);
 
 $device = mysqli_fetch_assoc(mysqli_stmt_get_result($device_stmt));
+$errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = $_POST['name'];
     $serial_number = $_POST['serial_number'];
     $status = $_POST['status'];
     $location_id = $_POST['location_id'];
-    $errors = [];
 
     if (trim($name) === '') {
         $errors[] = 'Le nom de l\'équipement est obligatoire.';
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $update_query = 'UPDATE devices SET name = ?, serial_number = ?, status = ? , location_id = ? WHERE id = ?;';
         $update_stmt = mysqli_prepare($db_connection, $update_query);
-        mysqli_stmt_bind_param($update_stmt,'sssii',$name,$serial_number,$status,$location_id,$device_id);
+        mysqli_stmt_bind_param($update_stmt, 'sssii', $name, $serial_number, $status, $location_id, $device_id);
         mysqli_stmt_execute($update_stmt);
     }
 }
@@ -105,8 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             stroke-linecap="round"
                             stroke-linejoin="round">
 
-                            <path d="M12 20h9"/>
-                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
 
                         </svg>
 
@@ -129,6 +129,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Modification Form -->
                 <form method="POST" action="" class="space-y-6">
+                    <?php
+                    if (!empty($errors)) {
+
+                        echo '<div class="alert alert-error mb-5">';
+                        echo '<ul class="list-disc ml-5">';
+
+                        foreach ($errors as $error) {
+                            echo '<li>' . htmlspecialchars($error) . '</li>';
+                        }
+
+                        echo '</ul>';
+                        echo '</div>';
+                    }
+                    ?>
 
                     <!-- Device name and serial number -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -145,10 +159,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 type="text"
                                 id="name"
                                 name="name"
-                                value= "<?php echo htmlspecialchars($device['name'])?>"
+                                value="<?php echo htmlspecialchars($device['name']) ?>"
                                 class="input input-bordered w-full"
-                                required
-                            />
+                                required />
 
                         </div>
 
@@ -165,10 +178,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 type="text"
                                 id="serial_number"
                                 name="serial_number"
-                                value="<?php echo htmlspecialchars($device['serial_number'])?>"
+                                value="<?php echo htmlspecialchars($device['serial_number']) ?>"
                                 class="input input-bordered w-full"
-                                required
-                            />
+                                required />
 
                         </div>
 
@@ -190,11 +202,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 id="status"
                                 name="status"
                                 class="select select-bordered w-full"
-                                required
-                            >
-                                <option value="online" <?php if($device['status'] === 'online') echo 'selected' ?>>En ligne</option>
-                                <option value="offline" <?php if($device['status'] === 'offline') echo 'selected' ?>>Hors ligne</option>
-                                <option value="maintenance" <?php if($device['status'] === 'maintenance') echo 'selected' ?>>En maintenance</option>
+                                required>
+                                <option value="online" <?php if ($device['status'] === 'online') echo 'selected' ?>>En ligne</option>
+                                <option value="offline" <?php if ($device['status'] === 'offline') echo 'selected' ?>>Hors ligne</option>
+                                <option value="maintenance" <?php if ($device['status'] === 'maintenance') echo 'selected' ?>>En maintenance</option>
                             </select>
 
                         </div>
@@ -212,15 +223,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 id="location_id"
                                 name="location_id"
                                 class="select select-bordered w-full"
-                                required
-                            >
+                                required>
                                 <?php foreach ($locations as $location) {
                                     if ($location['id'] == $device['location_id']) {
                                         echo '<option value = "' . $location['id'] . '" selected>';
                                         echo htmlspecialchars($location['name']);
                                         echo '</option>';
-                                    }
-                                    else {
+                                    } else {
                                         echo '<option value = "' . $location['id'] . '">';
                                         echo htmlspecialchars($location['name']);
                                         echo '</option>';
@@ -254,7 +263,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 stroke-linecap="round"
                                 stroke-linejoin="round">
 
-                                <path d="M20 6 9 17l-5-5"/>
+                                <path d="M20 6 9 17l-5-5" />
 
                             </svg>
 
@@ -282,9 +291,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 stroke-linecap="round"
                 stroke-linejoin="round">
 
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 16v-4"/>
-                <path d="M12 8h.01"/>
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 16v-4" />
+                <path d="M12 8h.01" />
 
             </svg>
 
